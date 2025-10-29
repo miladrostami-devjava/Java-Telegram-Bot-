@@ -1,0 +1,45 @@
+package com.bot.config;
+
+import com.bot.bot.TelegramBot;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.telegram.telegrambots.meta.TelegramBotsApi;
+import org.telegram.telegrambots.meta.api.methods.updates.DeleteWebhook;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
+
+@Configuration
+public class TelegramConfig {
+    private static final Logger logger = LoggerFactory.getLogger(TelegramConfig.class);
+
+    @Bean
+    public TelegramBot telegramBot(@Value("${bot.name}") String botName,
+                                   @Value("${bot.token}") String botToken) {
+        TelegramBot bot = new TelegramBot(botName, botToken);
+        try {
+            TelegramBotsApi botsApi = new TelegramBotsApi(DefaultBotSession.class);
+
+            // 🧹 حذف webhook قبل از ثبت ربات
+            bot.execute(new DeleteWebhook());
+            logger.info("✅ Old webhook deleted successfully (if existed)");
+
+            // 🟢 ثبت ربات
+
+            botsApi.registerBot(bot);
+            logger.info("✅ Telegram bot registered successfully!");
+        } catch (TelegramApiException e) {
+            logger.error("❌ Error registering bot: {}", e.getMessage());
+        }
+        return bot;
+    }
+}
+
+
+
+-----------
+
+
+
